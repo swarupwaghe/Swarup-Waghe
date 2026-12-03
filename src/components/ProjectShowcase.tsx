@@ -6,7 +6,6 @@ import {
   MotionValue,
   motion,
   useScroll,
-  useSpring,
   useTransform,
 } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
@@ -17,7 +16,7 @@ import { ProjectChapterDivider } from "./ProjectChapterDivider";
 
 function getChapterWindow(index: number, total: number) {
   const seg = 1 / total;
-  const overlap = 0.08;
+  const overlap = 0.16;
   const start = index * seg;
   const end = (index + 1) * seg;
 
@@ -91,14 +90,14 @@ function StickyChapterVisual({
         scale: prefersReducedMotion ? 1 : scale,
         y: prefersReducedMotion ? 0 : y,
       }}
-      className="absolute inset-0 flex items-center justify-center p-2 sm:p-3"
+      className="absolute inset-0 flex items-center justify-center p-2 sm:p-3 will-change-transform"
     >
       <Image
         src={chapter.image}
         alt={chapter.alt}
         width={chapter.width}
         height={chapter.height}
-        loading="lazy"
+        loading="eager"
         className="h-full w-full object-contain"
       />
     </motion.div>
@@ -175,16 +174,10 @@ function ProjectChapterSection({ project }: { project: ProjectItem }) {
     offset: ["start start", "end end"],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 150,
-    damping: 26,
-    restDelta: 0.001,
-  });
-
   // Gentle parallax on the oversized decorative project number
-  const bgNumY = useTransform(smoothProgress, [0, 1], [35, -35]);
+  const bgNumY = useTransform(scrollYProgress, [0, 1], [35, -35]);
   // Progressive reveal of contribution & live link as reader advances
-  const detailOpacity = useTransform(smoothProgress, [0.15, 0.5], [0.55, 1]);
+  const detailOpacity = useTransform(scrollYProgress, [0.15, 0.5], [0.55, 1]);
 
   const heightClass =
     project.chapters.length >= 3 ? "lg:h-[290vh]" : "lg:h-[220vh]";
@@ -243,8 +236,8 @@ function ProjectChapterSection({ project }: { project: ProjectItem }) {
               </div>
               <div className="mt-2 h-[3px] w-full bg-[#D8D5CB]">
                 <motion.div
-                  style={{ scaleX: smoothProgress }}
-                  className="h-full w-full origin-left bg-[#B9D900]"
+                  style={{ scaleX: scrollYProgress }}
+                  className="h-full w-full origin-left bg-[#B9D900] will-change-transform"
                 />
               </div>
             </div>
@@ -257,7 +250,7 @@ function ProjectChapterSection({ project }: { project: ProjectItem }) {
                   chapter={chapter}
                   index={idx}
                   total={project.chapters.length}
-                  progress={smoothProgress}
+                  progress={scrollYProgress}
                   prefersReducedMotion={prefersReducedMotion}
                 />
               ))}
@@ -343,7 +336,7 @@ function ProjectChapterSection({ project }: { project: ProjectItem }) {
                     chapter={chapter}
                     index={idx}
                     total={project.chapters.length}
-                    progress={smoothProgress}
+                    progress={scrollYProgress}
                     prefersReducedMotion={prefersReducedMotion}
                   />
                 ))}

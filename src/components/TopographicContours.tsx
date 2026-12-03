@@ -301,10 +301,12 @@ export function TopographicContours() {
     const LERP = 0.14;
 
     let rafId = 0;
+    let running = false;
 
     const tick = () => {
       const px = clientX.get();
       const py = clientY.get();
+      let anyClusterActive = false;
 
       for (const cluster of clusters) {
         const svg = cluster.svgRef.current;
@@ -343,7 +345,7 @@ export function TopographicContours() {
             off.x += (targetX - off.x) * LERP;
             off.y += (targetY - off.y) * LERP;
 
-            if (Math.abs(off.x) > 0.03 || Math.abs(off.y) > 0.03) {
+            if (Math.abs(off.x) > 0.04 || Math.abs(off.y) > 0.04) {
               anyMoved = true;
             } else {
               off.x = 0;
@@ -357,15 +359,28 @@ export function TopographicContours() {
               pathEl.setAttribute("d", toSmoothPath(curve.base, curve.offsets));
             }
             curve.active = anyMoved;
+            if (anyMoved) anyClusterActive = true;
           }
         }
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      if (anyClusterActive) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        running = false;
+      }
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    const wakeUp = () => {
+      if (!running) {
+        running = true;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    window.addEventListener("pointermove", wakeUp, { passive: true });
     return () => {
+      window.removeEventListener("pointermove", wakeUp);
       window.cancelAnimationFrame(rafId);
     };
   }, [isFinePointer, clientX, clientY]);

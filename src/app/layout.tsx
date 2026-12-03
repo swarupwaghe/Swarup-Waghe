@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased scroll-smooth">
-      <body className="min-h-full flex flex-col bg-[#F5F3EB] text-[#171713] selection:bg-[#B9D900] selection:text-[#171713] overflow-x-clip">
+    <html lang="en" className="antialiased">
+      <body className="min-h-dvh flex flex-col bg-[#F5F3EB] text-[#171713] selection:bg-[#B9D900] selection:text-[#171713] overflow-x-clip">
         {children}
       </body>
     </html>

@@ -9,7 +9,6 @@ export function FluidCursor() {
   const [visible, setVisible] = useState(false);
   const [isInteractive, setIsInteractive] = useState(false);
 
-  const turbulenceRef = useRef<SVGFETurbulenceElement | null>(null);
   const displacementRef = useRef<SVGFEDisplacementMapElement | null>(null);
 
   // Motion values updated in rAF for velocity-based organic squash & stretch
@@ -35,7 +34,7 @@ export function FluidCursor() {
     vx: 0,
     vy: 0,
     speed: 0,
-    phase: 0,
+    running: false,
   });
 
   useEffect(() => {
@@ -44,6 +43,39 @@ export function FluidCursor() {
     document.documentElement.classList.add("cursor-none");
     let rafId = 0;
 
+    const tick = () => {
+      const s = stateRef.current;
+      s.vx *= 0.84;
+      s.vy *= 0.84;
+      s.speed *= 0.86;
+
+      if (s.speed > 0.4) {
+        const angleDeg = (Math.atan2(s.vy, s.vx) * 180) / Math.PI;
+        const stretch = Math.min(0.42, s.speed * 0.016);
+        angleMV.set(angleDeg);
+        scaleXMV.set(1 + stretch);
+        scaleYMV.set(1 - stretch * 0.48);
+
+        if (displacementRef.current) {
+          displacementRef.current.setAttribute(
+            "scale",
+            (3.0 + s.speed * 0.65).toFixed(1)
+          );
+        }
+
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        // Settle cleanly and stop rAF loop so idle CPU is 0%
+        s.speed = 0;
+        scaleXMV.set(1);
+        scaleYMV.set(1);
+        if (displacementRef.current) {
+          displacementRef.current.setAttribute("scale", "3.0");
+        }
+        s.running = false;
+      }
+    };
+
     const handleMove = (e: PointerEvent) => {
       if (!visible) setVisible(true);
       const s = stateRef.current;
@@ -51,9 +83,14 @@ export function FluidCursor() {
       const dy = e.clientY - s.prevY;
       s.prevX = e.clientX;
       s.prevY = e.clientY;
-      s.vx = s.vx * 0.55 + dx * 0.45;
-      s.vy = s.vy * 0.55 + dy * 0.45;
-      s.speed = Math.min(36, Math.hypot(s.vx, s.vy));
+      s.vx = s.vx * 0.5 + dx * 0.5;
+      s.vy = s.vy * 0.5 + dy * 0.5;
+      s.speed = Math.min(34, Math.hypot(s.vx, s.vy));
+
+      if (!s.running) {
+        s.running = true;
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
 
     const handleLeave = () => setVisible(false);
@@ -67,46 +104,10 @@ export function FluidCursor() {
       setIsInteractive(interactive);
     };
 
-    const tick = () => {
-      const s = stateRef.current;
-      s.phase += 0.045;
-      s.vx *= 0.86;
-      s.vy *= 0.86;
-      s.speed *= 0.88;
-
-      // Velocity-driven squash & stretch along pointer direction
-      if (s.speed > 0.6) {
-        const angleDeg = (Math.atan2(s.vy, s.vx) * 180) / Math.PI;
-        const stretch = Math.min(0.42, s.speed * 0.016);
-        angleMV.set(angleDeg);
-        scaleXMV.set(1 + stretch);
-        scaleYMV.set(1 - stretch * 0.48);
-      } else {
-        // Gentle organic idle breathing
-        const breathe = Math.sin(s.phase) * 0.035;
-        scaleXMV.set(1 + breathe);
-        scaleYMV.set(1 - breathe);
-      }
-
-      // Medium-intensity SVG liquid distortion
-      if (displacementRef.current && turbulenceRef.current) {
-        const warpScale = 3.5 + s.speed * 0.68;
-        const freq = 0.03 + Math.sin(s.phase * 0.7) * 0.005;
-        displacementRef.current.setAttribute("scale", warpScale.toFixed(2));
-        turbulenceRef.current.setAttribute(
-          "baseFrequency",
-          `${freq.toFixed(4)} ${(freq * 1.18).toFixed(4)}`
-        );
-      }
-
-      rafId = window.requestAnimationFrame(tick);
-    };
-
     window.addEventListener("pointermove", handleMove, { passive: true });
     document.addEventListener("pointerleave", handleLeave);
     document.addEventListener("pointerenter", handleEnter);
     document.addEventListener("mouseover", handleOver, { passive: true });
-    rafId = window.requestAnimationFrame(tick);
 
     return () => {
       document.documentElement.classList.remove("cursor-none");
@@ -125,7 +126,7 @@ export function FluidCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
     >
-      {/* SVG liquid distortion filter */}
+      {/* Cached SVG liquid distortion filter (baseFrequency stays static to avoid noise re-generation) */}
       <svg className="absolute h-0 w-0" aria-hidden="true">
         <defs>
           <filter
@@ -136,9 +137,8 @@ export function FluidCursor() {
             height="190%"
           >
             <feTurbulence
-              ref={turbulenceRef}
               type="fractalNoise"
-              baseFrequency="0.03 0.035"
+              baseFrequency="0.032 0.036"
               numOctaves="2"
               seed="11"
               result="noise"
@@ -147,7 +147,7 @@ export function FluidCursor() {
               ref={displacementRef}
               in="SourceGraphic"
               in2="noise"
-              scale="3.5"
+              scale="3.0"
               xChannelSelector="R"
               yChannelSelector="G"
             />
@@ -175,7 +175,7 @@ export function FluidCursor() {
           opacity: { duration: 0.2 },
           scale: { type: "spring", stiffness: 260, damping: 20 },
         }}
-        className="fixed left-0 top-0 h-11 w-11"
+        className="fixed left-0 top-0 h-11 w-11 will-change-transform"
       >
         <svg viewBox="0 0 44 44" className="h-full w-full overflow-visible">
           <path
@@ -203,7 +203,7 @@ export function FluidCursor() {
           opacity: { duration: 0.15 },
           scale: { type: "spring", stiffness: 360, damping: 24 },
         }}
-        className="fixed left-0 top-0 h-2.5 w-2.5 rounded-full bg-[#B9D900] ring-1 ring-[#171713]/45"
+        className="fixed left-0 top-0 h-2.5 w-2.5 rounded-full bg-[#B9D900] ring-1 ring-[#171713]/45 will-change-transform"
       />
     </div>
   );
