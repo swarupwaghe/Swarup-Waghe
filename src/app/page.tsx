@@ -7,22 +7,28 @@ import { TopographicContours } from "@/components/TopographicContours";
 import { Navbar } from "@/components/Navbar";
 import { HeroIdentity } from "@/components/HeroIdentity";
 import { HeroFooter } from "@/components/HeroFooter";
+import { ProjectsIntro } from "@/components/ProjectsIntro";
+import { ProjectShowcase } from "@/components/ProjectShowcase";
 
 export default function Home() {
   return (
     <PointerProvider>
       <ScrollProgress />
       <FluidCursor />
-      <div className="relative flex min-h-[140dvh] w-full flex-col bg-[#F5F3EB] text-[#171713]">
+      <div className="relative flex w-full flex-col overflow-x-clip bg-[#F5F3EB] text-[#171713]">
         <PaperTextureLayer />
         <TopographicContours />
 
-        {/* Sticky full-viewport editorial hero driven by natural browser scroll */}
-        <main className="sticky top-0 z-10 flex h-dvh w-full flex-col justify-between overflow-hidden">
+        {/* Full-viewport Editorial Hero */}
+        <main className="relative z-10 flex min-h-dvh w-full flex-col justify-between overflow-hidden">
           <Navbar />
           <HeroIdentity />
           <HeroFooter />
         </main>
+
+        {/* Phase 2: Scroll-Driven Editorial Projects Exhibition */}
+        <ProjectsIntro />
+        <ProjectShowcase />
       </div>
     </PointerProvider>
   );
