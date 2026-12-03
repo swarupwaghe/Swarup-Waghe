@@ -1,23 +1,35 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight, MapPin } from "lucide-react";
+import { Magnetic } from "./Magnetic";
+import { usePointerMotion } from "./MotionContext";
 
 export function HeroFooter() {
+  const { prefersReducedMotion } = usePointerMotion();
+  const { scrollY } = useScroll();
+
+  // Oversized 01 responds smoothly to scroll
+  const zeroOneY = useTransform(scrollY, [0, 500], [0, -45]);
+  const zeroOneScale = useTransform(scrollY, [0, 500], [1, 1.06]);
+  const locationY = useTransform(scrollY, [0, 500], [0, -18]);
+
   return (
     <footer className="relative z-20 mt-auto w-full px-6 pb-6 pt-4 sm:px-10 sm:pb-7 lg:px-14">
-      {/* Desktop / Tablet editorial footer layout */}
       <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
         {/* Bottom-left: Location strip + partially cropped 01 graphic */}
         <motion.div
-          initial={{ opacity: 0, x: -10 }}
+          initial={{ opacity: 0, x: prefersReducedMotion ? 0 : -10 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
           className="relative flex flex-col items-start"
         >
           {/* Torn lime-green paper strip location badge */}
-          <div className="torn-shadow relative -ml-8 -rotate-[2.5deg] pl-8 pr-6 py-2 sm:-ml-12 sm:pl-12">
+          <motion.div
+            style={{ y: prefersReducedMotion ? 0 : locationY }}
+            className="torn-shadow relative -ml-8 -rotate-[2.5deg] pl-8 pr-6 py-2 sm:-ml-12 sm:pl-12"
+          >
             <svg
               viewBox="0 0 240 48"
               preserveAspectRatio="none"
@@ -38,12 +50,16 @@ export function HeroFooter() {
                 MUMBAI, INDIA
               </span>
             </div>
-          </div>
+          </motion.div>
 
           {/* Large partially cropped 01 graphic + subtle diagonal stripes */}
-          <div
+          <motion.div
             aria-hidden="true"
-            className="pointer-events-none relative -mb-6 mt-2 flex items-end select-none sm:-mb-7"
+            style={{
+              y: prefersReducedMotion ? 0 : zeroOneY,
+              scale: prefersReducedMotion ? 1 : zeroOneScale,
+            }}
+            className="pointer-events-none relative -mb-6 mt-2 flex origin-bottom-left items-end select-none sm:-mb-7"
           >
             <span className="font-display text-[104px] font-black italic leading-[0.68] tracking-[-0.04em] text-[#C5E600] sm:text-[148px] lg:text-[178px]">
               01
@@ -56,31 +72,33 @@ export function HeroFooter() {
                 />
               ))}
             </div>
-          </div>
+          </motion.div>
         </motion.div>
 
-        {/* Bottom-center: Scroll to explore */}
+        {/* Bottom-center: Scroll to explore with magnetic pull */}
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
           className="order-3 self-center md:order-2 md:mb-1"
         >
-          <a
-            href="#work"
-            className="group inline-flex items-center gap-1.5 font-display text-[12px] font-semibold uppercase tracking-[0.18em] text-[#171713] transition-opacity hover:opacity-75 sm:text-[13px]"
-          >
-            <span>SCROLL TO EXPLORE</span>
-            <ArrowDown
-              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5"
-              aria-hidden="true"
-            />
-          </a>
+          <Magnetic strength={0.22}>
+            <a
+              href="#work"
+              className="group inline-flex items-center gap-1.5 px-2 py-1 font-display text-[12px] font-semibold uppercase tracking-[0.18em] text-[#171713] transition-opacity hover:opacity-80 sm:text-[13px]"
+            >
+              <span>SCROLL TO EXPLORE</span>
+              <ArrowDown
+                className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-1"
+                aria-hidden="true"
+              />
+            </a>
+          </Magnetic>
         </motion.div>
 
         {/* Bottom-right: Slightly torn-paper social link panel */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
           className="order-2 self-stretch sm:self-end md:order-3 md:mb-3"
@@ -107,52 +125,56 @@ export function HeroFooter() {
             </svg>
 
             <div className="relative z-10 flex items-center justify-center gap-5 sm:gap-7">
-              <a
-                href="https://github.com/swarupwaghe"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative inline-flex items-center gap-1 font-display text-[17px] font-bold tracking-[0.06em] text-[#171713] sm:text-[19px]"
-              >
-                <span>GITHUB</span>
-                <ArrowUpRight
-                  className="h-4 w-4 stroke-[1.8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-                <span
-                  aria-hidden="true"
-                  className="absolute -bottom-1 left-0 h-[3px] w-full origin-left bg-[#C4E600] transition-transform duration-200 group-hover:scale-x-105"
-                  style={{
-                    clipPath:
-                      "polygon(0% 45%, 22% 10%, 52% 35%, 80% 5%, 100% 30%, 95% 95%, 55% 80%, 20% 100%, 2% 85%)",
-                  }}
-                />
-              </a>
+              <Magnetic strength={0.22}>
+                <a
+                  href="https://github.com/swarupwaghe"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative inline-flex items-center gap-1 font-display text-[17px] font-bold tracking-[0.06em] text-[#171713] sm:text-[19px]"
+                >
+                  <span>GITHUB</span>
+                  <ArrowUpRight
+                    className="h-4 w-4 stroke-[1.8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-1 left-0 h-[3px] w-full origin-left bg-[#C4E600] transition-transform duration-200 group-hover:scale-x-105"
+                    style={{
+                      clipPath:
+                        "polygon(0% 45%, 22% 10%, 52% 35%, 80% 5%, 100% 30%, 95% 95%, 55% 80%, 20% 100%, 2% 85%)",
+                    }}
+                  />
+                </a>
+              </Magnetic>
 
               <span
                 aria-hidden="true"
                 className="h-6 w-[1px] bg-[#77776F]/60"
               />
 
-              <a
-                href="https://www.linkedin.com/in/swarup-waghe-b366a0305/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative inline-flex items-center gap-1 font-display text-[17px] font-bold tracking-[0.06em] text-[#171713] sm:text-[19px]"
-              >
-                <span>LINKEDIN</span>
-                <ArrowUpRight
-                  className="h-4 w-4 stroke-[1.8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-                <span
-                  aria-hidden="true"
-                  className="absolute -bottom-1 left-0 h-[3px] w-full origin-left bg-[#C4E600] transition-transform duration-200 group-hover:scale-x-105"
-                  style={{
-                    clipPath:
-                      "polygon(0% 35%, 26% 5%, 58% 30%, 84% 10%, 100% 35%, 94% 95%, 50% 80%, 18% 100%, 2% 85%)",
-                  }}
-                />
-              </a>
+              <Magnetic strength={0.22}>
+                <a
+                  href="https://www.linkedin.com/in/swarup-waghe-b366a0305/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative inline-flex items-center gap-1 font-display text-[17px] font-bold tracking-[0.06em] text-[#171713] sm:text-[19px]"
+                >
+                  <span>LINKEDIN</span>
+                  <ArrowUpRight
+                    className="h-4 w-4 stroke-[1.8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-1 left-0 h-[3px] w-full origin-left bg-[#C4E600] transition-transform duration-200 group-hover:scale-x-105"
+                    style={{
+                      clipPath:
+                        "polygon(0% 35%, 26% 5%, 58% 30%, 84% 10%, 100% 35%, 94% 95%, 50% 80%, 18% 100%, 2% 85%)",
+                    }}
+                  />
+                </a>
+              </Magnetic>
             </div>
           </div>
         </motion.div>
