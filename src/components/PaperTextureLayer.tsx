@@ -1,0 +1,150 @@
+"use client";
+
+import React from "react";
+
+function CrosshairMark({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 13 13"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <path
+        d="M6.5 0V13M0 6.5H13"
+        stroke="#6B6A62"
+        strokeWidth="0.85"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
+
+export function PaperTextureLayer() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+    >
+      {/* Warm paper base & subtle vignette */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 85% 75% at 50% 45%, #F8F6F0 0%, #F3F0E6 65%, #EAE6DA 100%)",
+        }}
+      />
+
+      {/* Diagonal torn-paper sheet layers */}
+      <svg
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="none"
+        className="absolute inset-0 h-full w-full"
+      >
+        <defs>
+          <filter id="tearDropShadow" x="-5%" y="-5%" width="110%" height="115%">
+            <feDropShadow
+              dx="0"
+              dy="4"
+              stdDeviation="5"
+              floodColor="#171713"
+              floodOpacity="0.08"
+            />
+          </filter>
+          <filter id="upperTearShadow" x="-5%" y="-5%" width="110%" height="115%">
+            <feDropShadow
+              dx="0"
+              dy="3"
+              stdDeviation="4"
+              floodColor="#171713"
+              floodOpacity="0.06"
+            />
+          </filter>
+        </defs>
+
+        {/* Subtle upper-right torn paper ridge */}
+        <path
+          d="M 520,380 L 580,355 L 645,332 L 710,305 L 775,282 L 835,256 L 900,235 L 965,204 L 1030,178 L 1095,152 L 1160,136 L 1225,112 L 1295,108 L 1365,92 L 1440,68 L 1440,0 L 0,0 L 0,748 Z"
+          fill="#F5F3EB"
+          fillOpacity="0.55"
+          filter="url(#upperTearShadow)"
+        />
+        {/* Fibrous deckled white lip on upper-right tear */}
+        <path
+          d="M 540,372 L 585,353 L 645,332 L 710,305 L 775,282 L 835,256 L 900,235 L 965,204 L 1030,178 L 1095,152 L 1160,136 L 1225,112 L 1295,108 L 1365,92 L 1440,68"
+          fill="none"
+          stroke="#FCFBF7"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          opacity="0.85"
+        />
+
+        {/* Subtle diagonal crease from top-center towards upper-right */}
+        <path
+          d="M 725,44 L 830,105 L 960,180"
+          fill="none"
+          stroke="#DEDAD0"
+          strokeWidth="1.2"
+          opacity="0.65"
+        />
+
+        {/* Main diagonal torn-paper band across lower-middle */}
+        <path
+          d="M 0,762 L 65,750 L 130,736 L 195,725 L 265,716 L 335,698 L 410,694 L 485,682 L 560,670 L 635,672 L 710,654 L 785,638 L 860,624 L 930,602 L 995,568 L 1065,528 L 1135,495 L 1205,462 L 1275,425 L 1350,390 L 1440,342 L 1440,0 L 0,0 Z"
+          fill="#F6F4EC"
+          fillOpacity="0.45"
+          filter="url(#tearDropShadow)"
+        />
+        {/* Crisp fibrous white edge along main diagonal tear */}
+        <path
+          d="M 0,762 L 65,750 L 130,736 L 195,725 L 265,716 L 335,698 L 410,694 L 485,682 L 560,670 L 635,672 L 710,654 L 785,638 L 860,624 L 930,602 L 995,568 L 1065,528 L 1135,495 L 1205,462 L 1275,425 L 1350,390 L 1440,342"
+          fill="none"
+          stroke="#FDFCF8"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          opacity="0.9"
+        />
+      </svg>
+
+      {/* Far-left peeking torn acid-lime paper strip */}
+      <svg
+        viewBox="0 0 60 360"
+        preserveAspectRatio="none"
+        className="absolute left-0 top-[11%] h-[34%] w-[22px] sm:w-[34px] torn-shadow"
+      >
+        <path
+          d="M0,0 L42,8 L36,38 L46,72 L38,110 L44,152 L34,195 L28,238 L18,278 L12,320 L0,355 Z"
+          fill="#C2E400"
+        />
+        <path
+          d="M42,8 L36,38 L46,72 L38,110 L44,152 L34,195 L28,238 L18,278 L12,320 L0,355"
+          fill="none"
+          stroke="#E4F56E"
+          strokeWidth="2"
+          opacity="0.7"
+        />
+      </svg>
+
+      {/* Paper grain overlay */}
+      <div className="paper-grain absolute inset-0 opacity-90" />
+
+      {/* Four corner L-shaped registration marks */}
+      <div className="absolute left-3 top-3 h-3 w-3 border-l border-t border-[#5E5E56]/70 sm:left-4 sm:top-4" />
+      <div className="absolute right-3 top-3 h-3 w-3 border-r border-t border-[#5E5E56]/70 sm:right-4 sm:top-4" />
+      <div className="absolute bottom-3 left-3 h-3 w-3 border-b border-l border-[#5E5E56]/70 sm:bottom-4 sm:left-4" />
+      <div className="absolute bottom-3 right-3 h-3 w-3 border-b border-r border-[#5E5E56]/70 sm:bottom-4 sm:right-4" />
+
+      {/* Restrained crosshair registration marks matching reference */}
+      <CrosshairMark className="absolute left-[7%] top-[17%] hidden sm:block" />
+      <CrosshairMark className="absolute left-[12%] top-[58%] hidden md:block" />
+      <CrosshairMark className="absolute left-[16.5%] top-[72%] hidden md:block" />
+      <CrosshairMark className="absolute right-[20%] top-[35%] hidden md:block" />
+      <CrosshairMark className="absolute right-[2.2%] top-[24%] hidden sm:block" />
+      <CrosshairMark className="absolute right-[2.2%] top-[71%] hidden sm:block" />
+    </div>
+  );
+}
